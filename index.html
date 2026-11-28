@@ -1,0 +1,795 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090e">
+<title>CloudFlix - Your Cloud Cinema</title>
+
+<style>
+:root {
+  --bg: #08090e;
+  --panel: #12141d;
+  --accent: #e50914;
+  --text: #ffffff;
+  --muted: #a5a6b0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: white;
+}
+
+header {
+  height: 76px;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(8,9,14,.96);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+nav {
+  display: flex;
+  gap: 25px;
+  align-items: center;
+}
+
+nav button {
+  background: none;
+  border: none;
+  color: #c4c4cc;
+  font-size: 14px;
+}
+
+nav button.active,
+nav button:hover {
+  color: white;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  width: 190px;
+  padding: 10px 13px;
+  border: 1px solid #333541;
+  background: #171923;
+  color: white;
+  border-radius: 8px;
+  outline: none;
+}
+
+.drive-btn {
+  background: #202b44;
+  border: 1px solid #364969;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.drive-btn:hover {
+  background: #30476e;
+}
+
+.hero {
+  min-height: 440px;
+  padding: 90px 6% 60px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  background:
+    linear-gradient(90deg, #08090e 0%, rgba(8,9,14,.85) 40%, transparent 100%),
+    linear-gradient(0deg, #08090e 0%, transparent 45%),
+    url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1600") center/cover;
+}
+
+.hero-content {
+  max-width: 570px;
+  position: relative;
+  z-index: 1;
+}
+
+.tag {
+  color: #ff555e;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 6vw, 65px);
+  margin-bottom: 15px;
+  letter-spacing: -2px;
+}
+
+.hero p {
+  color: #c1c1c9;
+  line-height: 1.7;
+  font-size: 15px;
+  max-width: 480px;
+  margin-bottom: 25px;
+}
+
+.primary-btn {
+  background: var(--accent);
+  border: none;
+  padding: 14px 23px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.secondary-btn {
+  background: #292b35;
+  border: none;
+  padding: 14px 23px;
+  border-radius: 6px;
+  margin-left: 8px;
+}
+
+.primary-btn:hover {
+  background: #ff2934;
+}
+
+.secondary-btn:hover {
+  background: #41434e;
+}
+
+main {
+  padding: 15px 5% 55px;
+}
+
+.section {
+  margin-top: 32px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+.section-heading h2 {
+  font-size: 21px;
+}
+
+.section-heading small {
+  color: var(--muted);
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.movie-card {
+  background: var(--panel);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform .2s, border .2s;
+  border: 2px solid transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.movie-card:hover,
+.movie-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: #e50914;
+}
+
+.poster {
+  height: 190px;
+  background: #252735 center/cover no-repeat;
+  position: relative;
+}
+
+.quality {
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  background: rgba(0,0,0,.8);
+  font-size: 10px;
+  padding: 5px 7px;
+  border-radius: 4px;
+}
+
+.movie-info {
+  padding: 12px;
+}
+
+.movie-info h3 {
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.movie-info p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.empty {
+  padding: 35px;
+  color: var(--muted);
+  text-align: center;
+  background: var(--panel);
+  border-radius: 10px;
+  grid-column: 1/-1;
+}
+
+.library-box {
+  border: 1px solid #272b39;
+  background: linear-gradient(120deg, #131b2a, #11121a);
+  padding: 25px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.library-box p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.library-box button {
+  flex-shrink: 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777985;
+  border-top: 1px solid #20212a;
+  font-size: 12px;
+}
+
+/* Dialogs */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0,0,0,.88);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 470px;
+  background: #171923;
+  border: 1px solid #343746;
+  padding: 27px;
+  border-radius: 14px;
+}
+
+.modal-content h2 {
+  margin-bottom: 12px;
+}
+
+.modal-content p {
+  color: #b8bac4;
+  line-height: 1.6;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.close-btn {
+  background: #30323d;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+.player-area {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #030408;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #aaa;
+  padding: 20px;
+  margin: 15px 0;
+}
+
+#status {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222633;
+  padding: 12px 20px;
+  border-radius: 8px;
+  z-index: 50;
+  display: none;
+  font-size: 13px;
+}
+
+:focus-visible {
+  outline: 3px solid #e50914;
+  outline-offset: 3px;
+}
+
+@media(max-width: 900px) {
+  .movie-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  nav {
+    gap: 12px;
+  }
+}
+
+@media(max-width: 600px) {
+  header {
+    height: auto;
+    min-height: 70px;
+    padding: 15px 4%;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .header-right {
+    margin-left: auto;
+  }
+
+  .search {
+    width: 120px;
+  }
+
+  .drive-btn {
+    font-size: 11px;
+    padding: 9px;
+  }
+
+  .hero {
+    min-height: 360px;
+    padding: 65px 5%;
+  }
+
+  main {
+    padding: 10px 4% 40px;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .poster {
+    height: 165px;
+  }
+
+  .library-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media(min-width: 1300px) {
+  .movie-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .poster {
+    height: 210px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">CLOUD<span>FLIX</span></div>
+
+  <nav>
+    <button class="active" onclick="showCategory('All')">Home</button>
+    <button onclick="showCategory('Movie')">Movies</button>
+    <button onclick="showCategory('Music')">Music</button>
+    <button onclick="showCategory('Recent')">Recently Added</button>
+  </nav>
+
+  <div class="header-right">
+    <input
+      class="search"
+      id="search"
+      placeholder="Search..."
+      oninput="renderMovies()"
+      aria-label="Search media"
+    >
+    <button class="drive-btn" onclick="connectDrive()">
+      ☁ Drive
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="tag">YOUR PERSONAL CINEMA</div>
+    <h1>Entertainment<br>Without Limits.</h1>
+    <p>
+      Your movies. Your music. Your cloud.
+      Enjoy your personal entertainment collection
+      directly on your big screen.
+    </p>
+    <button class="primary-btn" onclick="showCategory('All')">
+      Explore Library
+    </button>
+    <button class="secondary-btn" onclick="connectDrive()">
+      Connect Drive
+    </button>
+  </div>
+</section>
+
+<main>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2>My Cloud Library</h2>
+      <small id="count">6 demo items</small>
+    </div>
+
+    <div class="movie-grid" id="movieGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2>Google Drive Storage</h2>
+      <small>Cloud connection</small>
+    </div>
+
+    <div class="library-box">
+      <div>
+        <h3>Connect your Google Drive</h3>
+        <p>
+          Connect your Google account to browse your
+          selected movie folder and stream your media.
+        </p>
+      </div>
+      <button class="primary-btn" onclick="connectDrive()">
+        Connect Google Drive
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  CLOUDFlix © 2026 · Your Personal Cloud Cinema
+</footer>
+
+<!-- Movie details dialog -->
+
+<div class="modal" id="detailsModal">
+  <div class="modal-content">
+    <h2 id="detailTitle">Movie</h2>
+    <p id="detailDescription"></p>
+    <button class="primary-btn" onclick="playMovie()">
+      ▶ Play
+    </button>
+    <button class="close-btn" onclick="closeModal()">
+      Close
+    </button>
+  </div>
+</div>
+
+<!-- Player dialog -->
+
+<div class="modal" id="playerModal">
+  <div class="modal-content">
+    <h2 id="playerTitle">CloudFlix Player</h2>
+    <div class="player-area">
+      Video playback will be available after Google Drive
+      integration is connected.
+    </div>
+    <button class="close-btn" onclick="closePlayer()">
+      Close Player
+    </button>
+  </div>
+</div>
+
+<div id="status"></div>
+
+<script>
+
+// Demo library
+// These are sample entries, not actual movie files.
+
+const movies = [
+  {
+    id: 1,
+    title: "Interstellar",
+    category: "Movie",
+    quality: "4K",
+    year: "2014",
+    description: "A science-fiction adventure.",
+    image: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg"
+  },
+  {
+    id: 2,
+    title: "Inception",
+    category: "Movie",
+    quality: "4K",
+    year: "2010",
+    description: "A mind-bending science-fiction thriller.",
+    image: "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg"
+  },
+  {
+    id: 3,
+    title: "The Batman",
+    category: "Movie",
+    quality: "1080P",
+    year: "2022",
+    description: "A dark detective superhero story.",
+    image: "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg"
+  },
+  {
+    id: 4,
+    title: "Dune",
+    category: "Movie",
+    quality: "4K",
+    year: "2021",
+    description: "An epic science-fiction journey.",
+    image: "https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg"
+  },
+  {
+    id: 5,
+    title: "Avengers Endgame",
+    category: "Movie",
+    quality: "1080P",
+    year: "2019",
+    description: "A superhero adventure.",
+    image: "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg"
+  },
+  {
+    id: 6,
+    title: "Music Collection",
+    category: "Music",
+    quality: "AUDIO",
+    year: "Music",
+    description: "Your personal music collection.",
+    image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=500"
+  }
+];
+
+let currentCategory = "All";
+let selectedMovie = null;
+
+function renderMovies() {
+  const grid = document.getElementById("movieGrid");
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  const filtered = movies.filter(movie => {
+    const matchesSearch =
+      movie.title.toLowerCase().includes(search);
+
+    const matchesCategory =
+      currentCategory === "All" ||
+      (currentCategory === "Recent") ||
+      movie.category === currentCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  grid.innerHTML = "";
+
+  document.getElementById("count").textContent =
+    filtered.length + " items";
+
+  if (filtered.length === 0) {
+    grid.innerHTML =
+      '<div class="empty">No media found.</div>';
+    return;
+  }
+
+  filtered.forEach(movie => {
+    const card = document.createElement("button");
+    card.className = "movie-card";
+    card.type = "button";
+    card.setAttribute("aria-label", "Open " + movie.title);
+
+    const poster = document.createElement("div");
+    poster.className = "poster";
+    poster.style.backgroundImage =
+      "url('" + movie.image + "')";
+
+    const quality = document.createElement("span");
+    quality.className = "quality";
+    quality.textContent = movie.quality;
+
+    poster.appendChild(quality);
+
+    const info = document.createElement("div");
+    info.className = "movie-info";
+
+    const title = document.createElement("h3");
+    title.textContent = movie.title;
+
+    const year = document.createElement("p");
+    year.textContent = movie.year;
+
+    info.append(title, year);
+    card.append(poster, info);
+
+    card.addEventListener("click", () => {
+      openDetails(movie.id);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function showCategory(category) {
+  currentCategory = category;
+
+  document.querySelectorAll("nav button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  const buttons = [...document.querySelectorAll("nav button")];
+  const index = ["All", "Movie", "Music", "Recent"]
+    .indexOf(category);
+
+  if (buttons[index]) {
+    buttons[index].classList.add("active");
+  }
+
+  renderMovies();
+}
+
+function openDetails(id) {
+  selectedMovie = movies.find(m => m.id === id);
+
+  if (!selectedMovie) return;
+
+  document.getElementById("detailTitle").textContent =
+    selectedMovie.title;
+
+  document.getElementById("detailDescription").textContent =
+    selectedMovie.description + " · " +
+    selectedMovie.quality + " · " +
+    selectedMovie.year;
+
+  document.getElementById("detailsModal")
+    .classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("detailsModal")
+    .classList.remove("show");
+}
+
+function playMovie() {
+  if (!selectedMovie) return;
+
+  closeModal();
+
+  document.getElementById("playerTitle").textContent =
+    selectedMovie.title;
+
+  document.getElementById("playerModal")
+    .classList.add("show");
+}
+
+function closePlayer() {
+  document.getElementById("playerModal")
+    .classList.remove("show");
+}
+
+function connectDrive() {
+  showStatus(
+    "Google Drive integration will be added in the next stage."
+  );
+}
+
+function showStatus(message) {
+  const status = document.getElementById("status");
+
+  status.textContent = message;
+  status.style.display = "block";
+
+  setTimeout(() => {
+    status.style.display = "none";
+  }, 3500);
+}
+
+// Keyboard / TV remote support
+// Native focus navigation and directional navigation.
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" || event.key === "Backspace") {
+    closeModal();
+    closePlayer();
+  }
+
+  if (
+    ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"]
+      .includes(event.key)
+  ) {
+    const cards = [...document.querySelectorAll(
+      ".movie-card, nav button, .drive-btn, .primary-btn, .secondary-btn"
+    )];
+
+    const focused = document.activeElement;
+    const index = cards.indexOf(focused);
+
+    if (index !== -1) {
+      let next = index;
+
+      if (event.key === "ArrowRight") next++;
+      if (event.key === "ArrowLeft") next--;
+      if (event.key === "ArrowDown") next += 3;
+      if (event.key === "ArrowUp") next -= 3;
+
+      if (cards[next]) {
+        event.preventDefault();
+        cards[next].focus();
+      }
+    }
+  }
+});
+
+renderMovies();
+
+</script>
+</body>
+</html>
